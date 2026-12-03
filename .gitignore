@@ -1,0 +1,62 @@
+# ==========================================
+# 1. SECRETS & GCP CREDENTIALS (CRITICAL!)
+# ==========================================
+.env
+.env.*
+!.env.example
+secrets/
+*.pem
+*.key
+*credentials*.json
+*service-account*.json
+*service_account*.json
+application_default_credentials.json
+
+# ==========================================
+# 2. RAW DATA & LOCAL LOGS (NEVER PUSH DATA)
+# ==========================================
+data/
+logs/
+*.log
+*.parquet
+*.gz
+
+# ==========================================
+# 3. TERRAFORM STATE & CACHE (CONTAINS SECRETS)
+# ==========================================
+**/.terraform/*
+*.tfstate
+*.tfstate.*
+*.tfvars
+!*.tfvars.example
+crash.log
+crash.*.log
+override.tf
+override.tf.json
+
+# ==========================================
+# 4. PYTHON & VIRTUAL ENVIRONMENTS
+# ==========================================
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+
+# ==========================================
+# 5. DBT BUILD ARTIFACTS
+# ==========================================
+dbt_aviation/target/
+dbt_aviation/dbt_packages/
+dbt_aviation/logs/
+
+# ==========================================
+# 6. WINDOWS & IDE CLUTTER
+# ==========================================
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
+.DS_Store

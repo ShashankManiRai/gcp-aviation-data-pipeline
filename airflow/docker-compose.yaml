@@ -1,0 +1,52 @@
+services:
+  # 1. PostgreSQL: Airflow's "Notebook" (Metadata Database)
+  postgres:
+    image: postgres:16-alpine
+    container_name: aviation-airflow-postgres
+    environment:
+      POSTGRES_USER: airflow
+      POSTGRES_PASSWORD: airflow
+      POSTGRES_DB: airflow
+    volumes:
+      - postgres-db-volume:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U airflow -d airflow"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  # 2. Apache Airflow 3.3.1 (Lightweight Local Dev Setup)
+  airflow:
+    image: apache/airflow:3.3.1-python3.12
+    container_name: aviation-airflow-app
+    depends_on:
+      postgres:
+        condition: service_healthy
+    command: ["airflow", "standalone"]
+    ports:
+      - "8080:8080"
+    environment:
+      # Core orchestration settings
+      AIRFLOW__CORE__EXECUTOR: LocalExecutor
+      AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://airflow:airflow@postgres:5432/airflow
+      AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+      AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION: "true"
+
+      # Airflow 3 internal API & local-dev auth (NEVER use ALL_ADMINS in real production!)
+      AIRFLOW__CORE__EXECUTION_API_SERVER_URL: "http://localhost:8080/execution/"
+      AIRFLOW__CORE__SIMPLE_AUTH_MANAGER_ALL_ADMINS: "true"
+      AIRFLOW__API_AUTH__JWT_SECRET: "local-dev-only-jwt-secret-key-not-for-prod"
+      AIRFLOW__API__SECRET_KEY: "local-dev-only-api-secret-key-not-for-prod"
+    volumes:
+      # Live links between your Windows VS Code folders and the Linux container
+      - ./dags:/opt/airflow/dags
+      - ../data:/opt/airflow/data
+      - ../dbt_aviation:/opt/airflow/dbt_aviation
+      - ../scripts:/opt/airflow/scripts
+      - airflow-logs:/opt/airflow/logs
+    restart: unless-stopped
+
+volumes:
+  postgres-db-volume:
+  airflow-logs:

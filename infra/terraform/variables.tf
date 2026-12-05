@@ -6,12 +6,16 @@ variable "project_id" {
 variable "region" {
   description = "Primary GCP region (us-central1 for Always Free GCS + BigQuery co-location)"
   type        = string
-  # TODO #2: Set our approved Always Free region as the default value (hint: "us-central1")
-  default     = "us-central1"
+  default = "us-central1"
 }
 
 variable "environment" {
   description = "Deployment environment label (dev, staging, prod)"
   type        = string
   default     = "dev"
+}
+
+variable "data_lake_bucket_name" {
+  description = "Globally unique GCS bucket name for the aviation data lake"
+  type        = string
 }

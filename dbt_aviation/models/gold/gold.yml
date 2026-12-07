@@ -1,0 +1,59 @@
+version: 2
+
+models:
+  - name: dim_airports
+    description: "Gold airport dimension (1 row per airport)."
+    columns:
+      - name: airport_id
+        data_tests: [not_null, unique]
+      - name: country
+        data_tests: [not_null]
+
+  - name: dim_airlines
+    description: "Gold airline dimension (includes -1 Unknown sentinel)."
+    columns:
+      - name: airline_id
+        data_tests: [not_null, unique]
+      - name: is_active
+        data_tests: [not_null]
+
+  - name: dim_planes
+    description: "Gold aircraft dimension deduplicated to 1 row per IATA code."
+    columns:
+      - name: iata_code
+        data_tests: [not_null, unique]
+      - name: plane_models
+        data_tests: [not_null]
+
+  - name: fact_routes
+    description: "Gold directional flight routes fact table enriched with GPS distance and countries."
+    columns:
+      - name: route_id
+        data_tests: [not_null, unique]
+      - name: airline_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_airlines')
+                field: airline_id
+      - name: num_stops
+        data_tests: [not_null]
+      - name: distance_category
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['Short-Haul', 'Medium-Haul', 'Long-Haul', 'Unknown']
+
+  - name: bridge_route_equipment
+    description: "Unnested bridge table mapping each route to individual aircraft IATA codes."
+    columns:
+      - name: route_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('fact_routes')
+                field: route_id
+      - name: equipment_iata_code
+        data_tests: [not_null]

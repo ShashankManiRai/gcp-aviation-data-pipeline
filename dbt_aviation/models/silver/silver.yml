@@ -1,0 +1,38 @@
+version: 2
+
+models:
+  - name: stg_airports
+    description: "Cleaned airport records with BigQuery GEOGRAPHY point."
+    columns:
+      - name: airport_id
+        data_tests: [not_null, unique]
+      - name: airport_name
+        data_tests: [not_null]
+      - name: country
+        data_tests: [not_null]
+
+  - name: stg_airlines
+    description: "Cleaned airline carrier records including -1 Unknown sentinel."
+    columns:
+      - name: airline_id
+        data_tests: [not_null, unique]
+      - name: airline_name
+        data_tests: [not_null]
+      - name: is_active
+        data_tests: [not_null]
+
+  - name: stg_planes
+    description: "Cleaned aircraft models catalog."
+    columns:
+      - name: plane_name
+        data_tests: [not_null, unique]
+
+  - name: stg_routes
+    description: "Cleaned directional flight routes with deterministic route_id."
+    columns:
+      - name: route_id
+        data_tests: [not_null, unique]
+      - name: airline_id
+        data_tests: [not_null]
+      - name: num_stops
+        data_tests: [not_null]

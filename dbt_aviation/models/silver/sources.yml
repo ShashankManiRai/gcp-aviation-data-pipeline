@@ -1,0 +1,12 @@
+version: 2
+
+sources:
+  - name: aviation_bronze
+    database: "{{ env_var('GCP_PROJECT_ID', 'aviation-data-pipeline') }}"
+    schema: aviation_bronze
+    description: "Raw OpenFlights tables loaded from GCS via Dataproc Serverless PySpark."
+    tables:
+      - name: airports_raw
+      - name: airlines_raw
+      - name: planes_raw
+      - name: routes_raw

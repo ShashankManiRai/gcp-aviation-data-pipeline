@@ -1,9 +1,11 @@
 # Local data validation, GCP communication, and automated testing
 pandas==2.2.3
 pyarrow==18.1.0
-python-dotenv==1.0.1
+python-dotenv==1.2.4
 google-cloud-storage==2.19.0
 google-cloud-bigquery==3.27.0
-google-cloud-pubsub==2.27.1
+google-cloud-pubsub==2.44.0
 pytest==8.3.4
 ruff==0.8.4
+dbt-core==1.12.8
+dbt-bigquery==1.12.5

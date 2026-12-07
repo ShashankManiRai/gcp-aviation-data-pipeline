@@ -1,0 +1,23 @@
+name: "aviation_analytics"
+version: "1.0.0"
+config-version: 2
+
+profile: "aviation_analytics"
+
+model-paths: ["models"]
+test-paths: ["tests"]
+macro-paths: ["macros"]
+
+clean-targets:
+  - "target"
+  - "dbt_packages"
+
+models:
+  aviation_analytics:
+    silver:
+      +materialized: view
+      +schema: aviation_silver
+    gold:
+      # Hint: Looker Studio queries run way faster and cheaper on pre-built physical tables!
+      +materialized: view
+      +schema: aviation_gold

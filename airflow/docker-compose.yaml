@@ -1,5 +1,5 @@
 services:
-  # 1. PostgreSQL: Airflow's "Notebook" (Metadata Database)
+  # 1. PostgreSQL: Airflow's Metadata Database
   postgres:
     image: postgres:16-alpine
     container_name: aviation-airflow-postgres
@@ -16,9 +16,10 @@ services:
       retries: 10
     restart: unless-stopped
 
-  # 2. Apache Airflow 3.3.1 (Lightweight Local Dev Setup)
+  # 2. Custom Apache Airflow 3.3.1 with GCP + dbt Superpowers
   airflow:
-    image: apache/airflow:3.3.1-python3.12
+    build: .
+    image: aviation-airflow:3.3.1
     container_name: aviation-airflow-app
     depends_on:
       postgres:
@@ -26,6 +27,8 @@ services:
     command: ["airflow", "standalone"]
     ports:
       - "8080:8080"
+    env_file:
+      - ../.env
     environment:
       # Core orchestration settings
       AIRFLOW__CORE__EXECUTOR: LocalExecutor
@@ -33,17 +36,25 @@ services:
       AIRFLOW__CORE__LOAD_EXAMPLES: "false"
       AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION: "true"
 
-      # Airflow 3 internal API & local-dev auth (NEVER use ALL_ADMINS in real production!)
+      # Airflow 3 internal API & local-dev auth (local dev only!)
       AIRFLOW__CORE__EXECUTION_API_SERVER_URL: "http://localhost:8080/execution/"
       AIRFLOW__CORE__SIMPLE_AUTH_MANAGER_ALL_ADMINS: "true"
       AIRFLOW__API_AUTH__JWT_SECRET: "local-dev-only-jwt-secret-key-not-for-prod"
       AIRFLOW__API__SECRET_KEY: "local-dev-only-api-secret-key-not-for-prod"
+
+      # Secure GCP ADC Authentication (Zero static service-account JSON keys!)
+      GOOGLE_APPLICATION_CREDENTIALS: /opt/airflow/.config/gcloud/application_default_credentials.json
+      CLOUDSDK_CORE_PROJECT: ${GCP_PROJECT_ID:-aviation-data-pipeline}
+      AIRFLOW_CONN_GOOGLE_CLOUD_DEFAULT: "google-cloud-platform://"
     volumes:
-      # Live links between your Windows VS Code folders and the Linux container
+      # Live mirrors of your VS Code project folders
       - ./dags:/opt/airflow/dags
       - ../data:/opt/airflow/data
       - ../dbt_aviation:/opt/airflow/dbt_aviation
       - ../scripts:/opt/airflow/scripts
+      - ../spark_jobs:/opt/airflow/spark_jobs
+      # Read-only (:ro) mount of your Windows ADC login badge (stays 100% outside Git!)
+      - "${APPDATA}/gcloud/application_default_credentials.json:/opt/airflow/.config/gcloud/application_default_credentials.json:ro"
       - airflow-logs:/opt/airflow/logs
     restart: unless-stopped
 

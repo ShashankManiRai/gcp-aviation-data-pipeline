@@ -6,7 +6,7 @@ variable "project_id" {
 variable "region" {
   description = "Primary GCP region (us-central1 for Always Free GCS + BigQuery co-location)"
   type        = string
-  default = "us-central1"
+  default     = "us-central1"
 }
 
 variable "environment" {
